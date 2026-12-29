@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#4f46e5" />
+    <title>Política de Privacidade — GestãoFinanceira</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+      }
+      body {
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        margin: 0;
+        padding: 24px 16px 48px;
+        background: #f8fafc;
+        color: #0f172a;
+        line-height: 1.65;
+      }
+      .card {
+        max-width: 720px;
+        margin: 0 auto;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 20px;
+        padding: 28px 24px;
+        box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+      }
+      h1 {
+        font-size: 1.6rem;
+        margin: 0 0 6px;
+        color: #4f46e5;
+      }
+      h2 {
+        font-size: 1.1rem;
+        margin: 24px 0 8px;
+      }
+      p, li {
+        font-size: 0.95rem;
+        color: #334155;
+      }
+      .meta {
+        font-size: 0.85rem;
+        color: #64748b;
+        margin-bottom: 20px;
+      }
+      .back {
+        display: inline-block;
+        margin-top: 24px;
+        padding: 10px 18px;
+        background: #4f46e5;
+        color: #fff;
+        text-decoration: none;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 0.9rem;
+      }
+      @media (prefers-color-scheme: dark) {
+        body { background: #020617; color: #f8fafc; }
+        .card { background: #0f172a; border-color: #1e293b; }
+        p, li { color: #cbd5e1; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <h1>Política de Privacidade</h1>
+      <p class="meta">GestãoFinanceira • Última atualização: 29 de dezembro de 2026</p>
+
+      <p>
+        O aplicativo <strong>GestãoFinanceira</strong> respeita a sua privacidade e trata seus
+        dados em conformidade com a Lei Geral de Proteção de Dados (LGPD — Lei nº 13.709/2018).
+      </p>
+
+      <h2>1. Quais dados coletamos</h2>
+      <ul>
+        <li><strong>Dados de autenticação:</strong> endereço de e-mail e senha criptografada (gerenciados pelo Supabase Auth) quando você cria uma conta.</li>
+        <li><strong>Dados financeiros inseridos por você:</strong> lançamentos de receitas/despesas, contas recorrentes, metas financeiras, posições de investimentos e agenda de proventos.</li>
+        <li><strong>Planilhas B3:</strong> arquivos <code>.xlsx</code> ou <code>.csv</code> enviados são lidos localmente no seu dispositivo e não são armazenados em servidores externos.</li>
+      </ul>
+
+      <h2>2. Como usamos e protegemos os dados</h2>
+      <ul>
+        <li>Os dados são usados exclusivamente para exibir seus saldos, metas, gráficos e simulações dentro da sua conta.</li>
+        <li>O banco de dados utiliza <strong>Row Level Security (RLS)</strong> no PostgreSQL (Supabase), garantindo que apenas você possa acessar ou modificar seus próprios registros.</li>
+        <li><strong>Não vendemos, alugamos ou compartilhamos</strong> seus dados pessoais ou financeiros com terceiros para fins publicitários.</li>
+      </ul>
+
+      <h2>3. Serviços externos consultados</h2>
+      <ul>
+        <li><strong>API do Banco Central do Brasil (SGS):</strong> consulta pública da taxa CDI anual (nenhum dado pessoal é enviado).</li>
+        <li><strong>brapi.dev:</strong> consulta opcional de cotações e dividendos pelo código do ativo/ticker (nenhum dado pessoal é enviado).</li>
+      </ul>
+
+      <h2>4. Exclusão da conta e dos dados</h2>
+      <p>
+        Você pode excluir permanentemente sua conta e todos os seus dados diretamente dentro do
+        aplicativo em <strong>Menu da Conta (topo) → Excluir minha conta</strong>. A exclusão remove
+        imediatamente seus lançamentos, regras fixas, metas, investimentos e proventos.
+      </p>
+      <p>
+        Caso prefira solicitar a exclusão por e-mail, entre em contato informando o e-mail
+        cadastrado na conta em: <strong>eduh.dossantos@gmail.com</strong>.
+      </p>
+
+      <h2>5. Seus direitos (LGPD)</h2>
+      <p>
+        Você tem direito de acessar, corrigir, exportar e excluir seus dados a qualquer momento.
+      </p>
+
+      <a class="back" href="/">Voltar para o aplicativo</a>
+    </main>
+  </body>
+</html>

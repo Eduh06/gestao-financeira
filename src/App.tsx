@@ -2,13 +2,14 @@ import type { Session } from '@supabase/supabase-js';
 import {
   Cloud,
   CloudUpload,
-  LogOut,
   Moon,
   RotateCcw,
   Sun,
+  User,
   Wallet,
 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { AccountModal } from './components/AccountModal';
 import { AuthView } from './components/AuthView';
 import { B3ImportModal } from './components/B3ImportModal';
 import { BottomNav } from './components/BottomNav';
@@ -78,6 +79,7 @@ export default function App() {
   const [contributeGoal, setContributeGoal] = useState<Goal | null>(null);
   const [b3ModalOpen, setB3ModalOpen] = useState(false);
   const [addInvestmentOpen, setAddInvestmentOpen] = useState(false);
+  const [accountModalOpen, setAccountModalOpen] = useState(false);
 
   // Estado de integrações externas
   const [cdiRate, setCdiRate] = useState<number>(
@@ -459,6 +461,18 @@ export default function App() {
     setDb(financeRepository.loadAll());
   };
 
+  const handleDeleteAccount = async () => {
+    if (isCloudMode && session?.user) {
+      await supabaseFinanceRepository.deleteAccountAndData(session.user.id);
+      if (supabase) {
+        await supabase.auth.signOut();
+      }
+      setSession(null);
+    }
+    setDb(financeRepository.resetDemoData());
+    setMonthKey(getCurrentMonthKey());
+  };
+
   // Tela de login quando Supabase estiver configurado e sem sessão ativa
   if (!authReady) {
     return (
@@ -528,12 +542,12 @@ export default function App() {
             {isCloudMode ? (
               <button
                 type="button"
-                onClick={handleSignOut}
+                onClick={() => setAccountModalOpen(true)}
                 className="p-2 rounded-xl text-slate-500 hover:bg-slate-200/70 dark:hover:bg-slate-800 transition-colors"
-                title="Sair da conta"
-                aria-label="Sair da conta"
+                title="Minha conta e privacidade"
+                aria-label="Minha conta"
               >
-                <LogOut className="w-4 h-4" />
+                <User className="w-4 h-4" />
               </button>
             ) : isSupabaseConfigured ? (
               <button
@@ -714,6 +728,15 @@ export default function App() {
         open={addInvestmentOpen}
         onClose={() => setAddInvestmentOpen(false)}
         onSave={handleAddSingleInvestment}
+      />
+
+      <AccountModal
+        open={accountModalOpen}
+        onClose={() => setAccountModalOpen(false)}
+        email={session?.user.email ?? db.user.email}
+        isCloudMode={isCloudMode}
+        onSignOut={() => void handleSignOut()}
+        onDeleteAccount={handleDeleteAccount}
       />
     </div>
   );

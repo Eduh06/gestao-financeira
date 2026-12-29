@@ -168,3 +168,21 @@ grant select, insert, update, delete on table
 to authenticated;
 grant select on table public.market_rates to anon, authenticated;
 grant insert, update on table public.market_rates to authenticated;
+
+-- Exclusão self-service de conta e dados (exigência Google Play / LGPD)
+create or replace function public.delete_my_account()
+returns void
+language plpgsql
+security definer set search_path = public, auth
+as $$
+declare
+  uid uuid := auth.uid();
+begin
+  if uid is null then
+    raise exception 'Usuário não autenticado';
+  end if;
+  delete from auth.users where id = uid;
+end;
+$$;
+
+grant execute on function public.delete_my_account() to authenticated;

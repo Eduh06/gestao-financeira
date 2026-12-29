@@ -385,6 +385,24 @@ export class SupabaseFinanceRepository {
   }
 
   /**
+   * Exclui todos os dados do usuário e tenta remover a conta via RPC delete_my_account().
+   */
+  async deleteAccountAndData(userId: string): Promise<void> {
+    const { error: rpcError } = await this.client.rpc('delete_my_account');
+    if (!rpcError) return;
+
+    // Fallback: remove os dados das tabelas do usuário caso a RPC ainda não esteja instalada
+    await Promise.all([
+      this.client.from('transactions').delete().eq('user_id', userId),
+      this.client.from('recurring_rules').delete().eq('user_id', userId),
+      this.client.from('goals').delete().eq('user_id', userId),
+      this.client.from('investments').delete().eq('user_id', userId),
+      this.client.from('dividends').delete().eq('user_id', userId),
+      this.client.from('generated_months').delete().eq('user_id', userId),
+    ]);
+  }
+
+  /**
    * Importa os dados locais (localStorage) para a conta do usuário no Supabase.
    */
   async importLocalSnapshot(userId: string, localDb: FinanceDatabase): Promise<void> {
