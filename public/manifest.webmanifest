@@ -1,0 +1,19 @@
+{
+  "name": "GestãoFinanceira — Controle Financeiro",
+  "short_name": "GestãoFinanceira",
+  "description": "Controle financeiro pessoal, metas, carteira B3, dividendos e simulador CDI.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#4f46e5",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
