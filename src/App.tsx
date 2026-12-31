@@ -1,7 +1,6 @@
 import type { Session } from '@supabase/supabase-js';
 import {
   Cloud,
-  CloudUpload,
   Moon,
   RotateCcw,
   Sun,
@@ -47,7 +46,6 @@ export default function App() {
   const [forceLocalMode, setForceLocalMode] = useState(!isSupabaseConfigured);
   const [cloudSyncing, setCloudSyncing] = useState(false);
   const [cloudError, setCloudError] = useState<string | null>(null);
-  const [migratingLocal, setMigratingLocal] = useState(false);
   const hasLoadedCloudRef = useRef(false);
 
   const isCloudMode = isSupabaseConfigured && !forceLocalMode && Boolean(session);
@@ -436,23 +434,6 @@ export default function App() {
     }
   };
 
-  const handleImportLocalToCloud = async () => {
-    if (!session?.user) return;
-    setMigratingLocal(true);
-    setCloudError(null);
-    try {
-      const localSnapshot = financeRepository.loadAll();
-      await supabaseFinanceRepository.importLocalSnapshot(session.user.id, localSnapshot);
-      await reloadCloud(monthKey);
-    } catch (err) {
-      setCloudError(
-        err instanceof Error ? err.message : 'Erro ao importar dados locais.'
-      );
-    } finally {
-      setMigratingLocal(false);
-    }
-  };
-
   const handleSignOut = async () => {
     if (supabase) {
       await supabase.auth.signOut();
@@ -483,7 +464,7 @@ export default function App() {
   }
 
   if (isSupabaseConfigured && !session && !forceLocalMode) {
-    return <AuthView onContinueLocal={() => setForceLocalMode(true)} />;
+    return <AuthView />;
   }
 
   const tabTitles: Record<TabId, string> = {
@@ -493,13 +474,6 @@ export default function App() {
     simulator: 'Simulador',
     annual: 'Resultados do Ano',
   };
-
-  const showImportBanner =
-    isCloudMode &&
-    !cloudSyncing &&
-    db.transactions.length === 0 &&
-    db.goals.length === 0 &&
-    db.investments.length === 0;
 
   return (
     <div className="min-h-screen bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
@@ -585,28 +559,6 @@ export default function App() {
           {cloudError && (
             <div className="p-3 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 text-xs text-rose-700 dark:text-rose-300">
               {cloudError}
-            </div>
-          )}
-
-          {showImportBanner && (
-            <div className="p-4 rounded-2xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200/80 dark:border-indigo-900/60 flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <p className="text-xs font-bold text-indigo-800 dark:text-indigo-200">
-                  Sua conta na nuvem está vazia
-                </p>
-                <p className="text-[11px] text-indigo-600/80 dark:text-indigo-300/80">
-                  Deseja importar seus dados locais para o Supabase?
-                </p>
-              </div>
-              <button
-                type="button"
-                disabled={migratingLocal}
-                onClick={handleImportLocalToCloud}
-                className="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold flex items-center gap-1.5 shrink-0 disabled:opacity-60"
-              >
-                <CloudUpload className="w-3.5 h-3.5" />
-                {migratingLocal ? 'Importando...' : 'Importar'}
-              </button>
             </div>
           )}
 
