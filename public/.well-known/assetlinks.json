@@ -1,8 +1,13 @@
-[{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "app.vercel.gestao_financeira_psi_rosy.twa",
-        "sha256_cert_fingerprints": ["D6:71:23:C6:17:56:58:F4:65:CF:1F:A5:F5:89:CB:6D:F2:B6:45:4C:F0:49:13:8B:8A:E2:0A:3C:8F:A6:AB:A9"]
-      }
-    }]
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.vercel.gestao_financeira_psi_rosy.twa",
+      "sha256_cert_fingerprints": [
+        "A5:EE:2B:C9:12:AA:F7:87:FC:0F:8C:C5:58:26:FD:0A:E5:9B:B4:93:CA:B9:AA:57:1D:0A:0E:AC:96:B6:17:60",
+        "D6:71:23:C6:17:56:58:F4:65:CF:1F:A5:F5:89:CB:6D:F2:B6:45:4C:F0:49:13:8B:8A:E2:0A:3C:8F:A6:AB:A9"
+      ]
+    }
+  }
+]
