@@ -39,6 +39,54 @@ import { InvestmentsView } from './views/InvestmentsView';
 import { SimulatorView } from './views/SimulatorView';
 
 const THEME_STORAGE_KEY = 'meubolso_theme';
+const CLOUD_CACHE_PREFIX = 'gf_cloud_cache_';
+
+function createEmptyDatabase(): FinanceDatabase {
+  return {
+    user: { id: '', email: '', created_at: '' },
+    transactions: [],
+    recurring_rules: [],
+    goals: [],
+    investments: [],
+    dividends: [],
+    market_rates: {
+      cdi_annual: {
+        key: 'cdi_annual',
+        value: DEFAULT_CDI_ANNUAL,
+        updated_at: new Date().toISOString(),
+      },
+    },
+    generated_months: [],
+  };
+}
+
+function readCloudCache(userId: string): FinanceDatabase | null {
+  try {
+    const raw = localStorage.getItem(`${CLOUD_CACHE_PREFIX}${userId}`);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as FinanceDatabase;
+    if (parsed && Array.isArray(parsed.transactions)) return parsed;
+  } catch {
+    // ignora cache inválido
+  }
+  return null;
+}
+
+function writeCloudCache(userId: string, data: FinanceDatabase): void {
+  try {
+    localStorage.setItem(`${CLOUD_CACHE_PREFIX}${userId}`, JSON.stringify(data));
+  } catch {
+    // ignora quota errors
+  }
+}
+
+function clearCloudCache(userId: string): void {
+  try {
+    localStorage.removeItem(`${CLOUD_CACHE_PREFIX}${userId}`);
+  } catch {
+    // ignora
+  }
+}
 
 export default function App() {
   const [session, setSession] = useState<Session | null>(null);
@@ -50,7 +98,11 @@ export default function App() {
 
   const isCloudMode = isSupabaseConfigured && !forceLocalMode && Boolean(session);
 
+  // Nunca exibe dados de exemplo/demo quando o Supabase está ativo
   const [db, setDb] = useState<FinanceDatabase>(() => {
+    if (isSupabaseConfigured) {
+      return createEmptyDatabase();
+    }
     const initialMonth = getCurrentMonthKey();
     return financeRepository.ensureMonthGenerated(initialMonth);
   });
@@ -169,6 +221,7 @@ export default function App() {
         }
         hasLoadedCloudRef.current = true;
         setDb(latest);
+        writeCloudCache(userId, latest);
         if (latest.market_rates.cdi_annual?.value) {
           setCdiRate(latest.market_rates.cdi_annual.value);
         }
@@ -184,7 +237,16 @@ export default function App() {
   );
 
   useEffect(() => {
-    if (isCloudMode) {
+    if (isCloudMode && session?.user) {
+      const cached = readCloudCache(session.user.id);
+      if (cached) {
+        setDb(cached);
+        if (cached.market_rates.cdi_annual?.value) {
+          setCdiRate(cached.market_rates.cdi_annual.value);
+        }
+      } else {
+        setDb(createEmptyDatabase());
+      }
       void reloadCloud(monthKey);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -435,22 +497,26 @@ export default function App() {
   };
 
   const handleSignOut = async () => {
+    if (session?.user) {
+      clearCloudCache(session.user.id);
+    }
     if (supabase) {
       await supabase.auth.signOut();
     }
     setSession(null);
-    setDb(financeRepository.loadAll());
+    setDb(isSupabaseConfigured ? createEmptyDatabase() : financeRepository.loadAll());
   };
 
   const handleDeleteAccount = async () => {
     if (isCloudMode && session?.user) {
+      clearCloudCache(session.user.id);
       await supabaseFinanceRepository.deleteAccountAndData(session.user.id);
       if (supabase) {
         await supabase.auth.signOut();
       }
       setSession(null);
     }
-    setDb(financeRepository.resetDemoData());
+    setDb(isSupabaseConfigured ? createEmptyDatabase() : financeRepository.resetDemoData());
     setMonthKey(getCurrentMonthKey());
   };
 
