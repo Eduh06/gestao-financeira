@@ -23,6 +23,7 @@ import { financeRepository } from './repositories/LocalFinanceRepository';
 import { supabaseFinanceRepository } from './repositories/SupabaseFinanceRepository';
 import { fetchCurrentCdiRate } from './services/bcbService';
 import { syncPortfolioDividends } from './services/dividendSyncService';
+import { checkAndNotifyDueBills } from './services/notificationService';
 import { isSupabaseConfigured, supabase } from './services/supabaseClient';
 import {
   FinanceDatabase,
@@ -281,6 +282,13 @@ export default function App() {
     void handleRefreshCdi();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Verifica faturas pendentes que vencem amanhã ou hoje e dispara notificação
+  useEffect(() => {
+    if (db.transactions.length > 0) {
+      void checkAndNotifyDueBills(db.transactions);
+    }
+  }, [db.transactions]);
 
   const runCloudMutation = async (fn: () => Promise<void>, nextMonth = monthKey) => {
     if (!session?.user) return;

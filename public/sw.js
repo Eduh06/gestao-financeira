@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gestaofinanceira-pwa-v3';
+const CACHE_NAME = 'gestaofinanceira-pwa-v4';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -65,4 +65,41 @@ self.addEventListener('fetch', (event) => {
       return cached || networkFetch;
     })
   );
+});
+
+// Ao tocar em uma notificação de vencimento, foca ou abre o app
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const targetUrl = event.notification.data?.url || '/';
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+      for (const client of clients) {
+        if ('focus' in client) {
+          return client.focus();
+        }
+      }
+      if (self.clients.openWindow) {
+        return self.clients.openWindow(targetUrl);
+      }
+      return undefined;
+    })
+  );
+});
+
+// Suporte futuro a Web Push enviado pela Edge Function due-date-reminders
+self.addEventListener('push', (event) => {
+  if (!event.data) return;
+  try {
+    const payload = event.data.json();
+    event.waitUntil(
+      self.registration.showNotification(payload.title || 'GestãoFinanceira', {
+        body: payload.body || 'Você tem uma fatura próxima do vencimento.',
+        icon: '/icons/icon-192.png',
+        badge: '/icons/icon-192.png',
+        data: { url: payload.url || '/' },
+      })
+    );
+  } catch {
+    // ignora payload inválido
+  }
 });

@@ -1,5 +1,11 @@
-import { LogOut, ShieldCheck, Trash2, User, X } from 'lucide-react';
-import { useState } from 'react';
+import { Bell, LogOut, ShieldCheck, Trash2, User, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import {
+  getNotificationPermission,
+  NotificationPermissionState,
+  requestNotificationPermission,
+  sendTestNotification,
+} from '../services/notificationService';
 
 interface AccountModalProps {
   open: boolean;
@@ -20,12 +26,31 @@ export function AccountModal({
 }: AccountModalProps) {
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [notifPerm, setNotifPerm] = useState<NotificationPermissionState>('default');
+  const [notifMsg, setNotifMsg] = useState('');
+
+  useEffect(() => {
+    if (!open) return;
+    setNotifPerm(getNotificationPermission());
+    setNotifMsg('');
+  }, [open]);
 
   if (!open) return null;
 
   const handleClose = () => {
     setConfirmingDelete(false);
     onClose();
+  };
+
+  const handleEnableNotifications = async () => {
+    const result = await requestNotificationPermission();
+    setNotifPerm(result);
+    if (result === 'granted') {
+      await sendTestNotification();
+      setNotifMsg('Notificações ativadas! Enviamos um alerta de teste.');
+    } else if (result === 'denied') {
+      setNotifMsg('Bloqueadas no navegador. Libere nas configurações do site/app.');
+    }
   };
 
   const handleConfirmDelete = async () => {
@@ -67,6 +92,53 @@ export function AccountModal({
           >
             <X className="w-5 h-5" />
           </button>
+        </div>
+
+        {/* Lembretes de vencimento */}
+        <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <Bell className="w-4 h-4 text-amber-500 shrink-0" />
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-slate-800 dark:text-slate-100">
+                  Lembretes de vencimento
+                </p>
+                <p className="text-[11px] text-slate-500">
+                  Alerta 1 dia antes de faturas pendentes
+                </p>
+              </div>
+            </div>
+            <span
+              className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
+                notifPerm === 'granted'
+                  ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400'
+                  : notifPerm === 'denied'
+                  ? 'bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-400'
+                  : 'bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300'
+              }`}
+            >
+              {notifPerm === 'granted'
+                ? 'Ativo'
+                : notifPerm === 'denied'
+                ? 'Bloqueado'
+                : notifPerm === 'unsupported'
+                ? 'Indisponível'
+                : 'Inativo'}
+            </span>
+          </div>
+
+          {notifPerm !== 'unsupported' && (
+            <button
+              type="button"
+              onClick={() => void handleEnableNotifications()}
+              className="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition-colors"
+            >
+              {notifPerm === 'granted' ? 'Enviar notificação de teste' : 'Ativar notificações'}
+            </button>
+          )}
+          {notifMsg && (
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">{notifMsg}</p>
+          )}
         </div>
 
         <a

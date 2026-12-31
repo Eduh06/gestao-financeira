@@ -1,6 +1,7 @@
 import {
   ArrowDownLeft,
   ArrowUpRight,
+  BellRing,
   CalendarClock,
   CheckCircle2,
   ChevronLeft,
@@ -15,6 +16,7 @@ import {
 import { useMemo } from 'react';
 import { Bar, BarChart, Cell, ResponsiveContainer, Tooltip, XAxis } from 'recharts';
 import { CategoryIcon } from '../components/CategoryIcon';
+import { getLocalTodayISO, getTomorrowISO } from '../services/notificationService';
 import { Dividend, Transaction } from '../types/finance';
 import {
   formatCurrency,
@@ -113,6 +115,29 @@ export function HomeView({
     return { pendingTxIncomes, pendingDivs };
   }, [monthTransactions, monthDividends]);
 
+  // Alerta de faturas pendentes vencendo amanhã, hoje ou atrasadas
+  const dueSoonBills = useMemo(() => {
+    const today = getLocalTodayISO();
+    const tomorrow = getTomorrowISO();
+    return transactions
+      .filter(
+        (t) =>
+          t.type === 'expense' &&
+          t.status === 'pending' &&
+          t.date <= tomorrow
+      )
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .map((t) => ({
+        tx: t,
+        kind:
+          t.date < today
+            ? ('overdue' as const)
+            : t.date === today
+            ? ('today' as const)
+            : ('tomorrow' as const),
+      }));
+  }, [transactions]);
+
   const chartData = useMemo(
     () => [
       { name: 'Entradas', valor: Number(summary.totalIncome.toFixed(2)), fill: '#10b981' },
@@ -193,6 +218,57 @@ export function HomeView({
           </div>
         </div>
       </section>
+
+      {/* Lembrete de faturas vencendo amanhã / hoje / atrasadas */}
+      {dueSoonBills.length > 0 && (
+        <section className="rounded-2xl bg-amber-50 dark:bg-amber-950/35 border border-amber-200 dark:border-amber-800/60 p-4 shadow-soft space-y-2.5">
+          <div className="flex items-center gap-2">
+            <BellRing className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+            <h3 className="text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+              Faturas próximas do vencimento ({dueSoonBills.length})
+            </h3>
+          </div>
+          <div className="space-y-2">
+            {dueSoonBills.map(({ tx, kind }) => (
+              <div
+                key={tx.id}
+                className="flex items-center justify-between gap-2 text-sm py-1 border-b border-amber-200/60 dark:border-amber-800/40 last:border-0"
+              >
+                <div className="min-w-0">
+                  <p className="font-semibold text-slate-900 dark:text-slate-100 truncate">
+                    {tx.description}
+                  </p>
+                  <p className="text-[11px] font-medium flex items-center gap-1.5">
+                    <span
+                      className={
+                        kind === 'overdue'
+                          ? 'text-rose-600 dark:text-rose-400'
+                          : 'text-amber-700 dark:text-amber-400'
+                      }
+                    >
+                      {kind === 'overdue'
+                        ? `Atrasada (${formatShortDateBR(tx.date)})`
+                        : kind === 'today'
+                        ? 'Vence HOJE'
+                        : 'Vence AMANHÃ'}
+                    </span>
+                    <span className="text-slate-500 tabular-nums">
+                      • {formatCurrency(tx.amount)}
+                    </span>
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onToggleStatus(tx.id)}
+                  className="px-2.5 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold shrink-0"
+                >
+                  Marcar pago
+                </button>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {/* Entradas Previstas (incl. Dividendos) */}
       {(expectedIncomes.pendingTxIncomes.length > 0 ||

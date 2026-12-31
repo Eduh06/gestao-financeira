@@ -8,3 +8,4 @@ dist-ssr
 *.tsbuildinfo
 .DS_Store
 kit-fabrica-de-software/
+playstore-build/
